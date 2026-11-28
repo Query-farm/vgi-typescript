@@ -1,5 +1,14 @@
 # Migration guide
 
+## 0.52.4 — Cloudflare workers without storage work again
+
+No API change. Since 0.51.0 every table function call resolved the default
+`FunctionStorage` when it built its `BoundStorage`, whether or not the function
+used storage. On workerd that default is SQLite, which throws
+("FunctionStorageSqlite requires Node.js or Bun"), so a Cloudflare worker that
+never called `setStorage` failed its first query. The backend is now resolved
+on the first storage call.
+
 ## 0.52.3 — compiled workers, direct S3/GCS storage, secret scopes
 
 Requires the `@query-farm/vgi-rpc` ^0.30.3 peer. The wire protocol stays 3.4.

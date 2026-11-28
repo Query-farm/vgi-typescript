@@ -513,7 +513,8 @@ export class FunctionStorageSqlite implements FunctionStorage {
 // ============================================================================
 
 export class BoundStorage {
-  private _base: FunctionStorage;
+  private _storage: FunctionStorage;
+  private _resolvedBase: FunctionStorage | null = null;
   private _executionId: Uint8Array;
   private _substreamId: Uint8Array | null;
   private _shardKey: string;
@@ -535,10 +536,23 @@ export class BoundStorage {
     substreamId: Uint8Array | null = null,
     shardKey: string = "",
   ) {
-    this._base = typeof storage.forShard === "function" ? storage.forShard(shardKey) : storage;
+    // Resolved on first use, not here: `storage` is usually the lazy default
+    // proxy, and touching it picks a backend (SQLite unless configured). Every
+    // table function builds a BoundStorage, most never use it, and on workerd
+    // the SQLite default throws -- so an eager forShard broke every Cloudflare
+    // worker without storage configured.
+    this._storage = storage;
     this._executionId = executionId;
     this._substreamId = substreamId;
     this._shardKey = shardKey;
+  }
+
+  private get _base(): FunctionStorage {
+    if (this._resolvedBase == null) {
+      const storage = this._storage;
+      this._resolvedBase = typeof storage.forShard === "function" ? storage.forShard(this._shardKey) : storage;
+    }
+    return this._resolvedBase;
   }
 
   /** The attach shard this view routes to ("" when not bound to an ATTACH). */
