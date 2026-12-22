@@ -362,6 +362,9 @@ EXPECTED_SKIP_REASONS=(
   'require-env VGI_HTTP_NO_COMPRESSION'     # no-compression fixture server, Python-side only
   'require spatial'                          # spatial is not published for every haybarn build
   'require-env VGI_MALFORMED_BATCH_WORKER'       # hostile malformed-Arrow fixture (vgi test/support only)
+  'require-env VGI_FAULT_WORKER'                # Python-only regression fixture (vgi test/support only)
+  'require-env VGI_REGRESSION_WORKER'           # Python-only regression fixture (vgi test/support only)
+  'require-env VGI_WRITABLE_STATS_WORKER'       # Python-only regression fixture (vgi test/support only)
   'require-env VGI_ROWID_CONSTRAINT_WORKER'      # hostile rowid-constraint fixture (vgi test/support only)
   # Engine gating (vgi 285ba5b): on Haybarn the "feature absent" canaries skip.
   'require-env-not VGI_ENGINE_CORRELATED_NAMED_ARGS'
